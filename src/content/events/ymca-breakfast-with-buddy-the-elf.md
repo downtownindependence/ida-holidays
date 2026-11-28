@@ -5,11 +5,11 @@ end: 2026-12-19T11:00
 location: Independence Hotel
 cost: $10
 highlight: Tickets required
-link: https://theyonline.org
-buttonText: Get tickets
-description: "Tickets and info: theyonline.org"
 category: Outside
 crowd: medium
 icon: breakfast
+description: "Tickets and info: theyonline.org"
+link: https://operations.daxko.com/programs/redirector.aspx?cid=2250&tagid=47876
+buttonText: Get tickets
 visible: true
 ---
