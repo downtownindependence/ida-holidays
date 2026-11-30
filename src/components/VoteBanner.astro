@@ -55,7 +55,7 @@ const content = {
       <a class="button banner__button" href={content.href}>{content.button}</a>
     </p>
     {
-      contestStage === 'coming-soon' && (
+      (contestStage === 'coming-soon' || contestStage === 'voting-open') && (
         <p class="banner__business">
           Downtown business? <a href="#signup">Enter your window and win cash</a>
         </p>

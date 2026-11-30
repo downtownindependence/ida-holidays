@@ -12,9 +12,11 @@ interface Props {
   config: SignupConfig;
   /** "Saturday, November 28", when voting opens. */
   opensText: string | null;
+  /** True while voting is open: new windows join the ballot right away. */
+  voting?: boolean;
 }
 
-const { config, opensText } = Astro.props;
+const { config, opensText, voting = false } = Astro.props;
 
 interface FieldSpec {
   name: SignupField;
@@ -107,9 +109,12 @@ const fieldIds = Object.fromEntries(fields.map((spec) => [spec.name, config.fiel
   <div class="thanks" data-thanks hidden tabindex="-1">
     <p class="thanks__title">You're signed up!</p>
     <p class="thanks__text">
-      Thanks, <strong data-thanks-name></strong>. IDA will add your window to the ballot
-      {opensText ? ` before voting opens ${opensText}` : ' before voting opens'}. Time to get
-      decorating!
+      Thanks, <strong data-thanks-name></strong>.
+      {
+        voting
+          ? 'Your window will appear on the ballot shortly. Time to get decorating!'
+          : `IDA will add your window to the ballot${opensText ? ` before voting opens ${opensText}` : ' before voting opens'}. Time to get decorating!`
+      }
     </p>
     <p class="action">
       <button type="button" class="button signup-form__submit" data-again>

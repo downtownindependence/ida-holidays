@@ -1,8 +1,8 @@
 {
-  "contestStage": "coming-soon",
+  "contestStage": "voting-open",
   "showEventDetails": true,
   "businessSignupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSc_g1KbajDPouyskupX8Sgsk52Fan0vC-h_6sU-EQsi39JymA/viewform?usp=pp_url&entry.2001221488=BUSINESS&entry.1775517210=CONTACT&entry.1986220569=owner@example.com&entry.1444935610=PHONE&entry.110737356=ADDRESS&entry.1176038131=WEBSITE&entry.367176112=NOTES",
-  "signupDeadline": "2026-11-28",
+  "signupDeadline": "2026-12-31",
   "votingOpens": "2026-11-28",
   "votingDeadline": "2026-12-31",
   "winnersAnnounced": "first week of January",
@@ -15,9 +15,31 @@
       "link": "https://www.arenasportsbar174.com/"
     },
     {
+      "name": "Buckaroo Brew Coffee",
+      "address": "226 S Main St"
+    },
+    {
       "name": "The Collection On Main",
       "address": "278 S Main St",
       "link": "https://www.facebook.com/thecollectiononmain.indy/"
+    },
+    {
+      "name": "Heather Spike Country Financial Agency",
+      "address": "235 S Main St"
+    },
+    {
+      "name": "Indy Commons",
+      "address": "154 S Main St",
+      "link": "https://www.indycommons.com"
+    },
+    {
+      "name": "Performx Sports & Performance Therapy",
+      "address": "296 S Main St",
+      "link": "https://performxpt.com"
+    },
+    {
+      "name": "River Gallery",
+      "address": "184 S Main St"
     },
     {
       "name": "Riverside Barber",
@@ -28,6 +50,10 @@
       "name": "Robins Roost Revived",
       "address": "283 S 2nd St",
       "link": "https://www.facebook.com/groups/1412955309917139/"
+    },
+    {
+      "name": "Sew Stitchin Studio",
+      "address": "226 S Main St, Suite J"
     }
   ],
   "volunteerCallout": {

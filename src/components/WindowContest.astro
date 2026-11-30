@@ -64,7 +64,7 @@ const onSiteBallot = isVoting && ballotConfig !== null && participatingBusinesse
 const signupConfig = parseSignupConfig(businessSignupUrl);
 ---
 
-<div class="contest">
+<div class:list={['contest', isVoting && 'contest--voting']}>
   <p class="contest__lead">
     Downtown shops dress their windows for the season, and you pick the
     favorites. Stroll downtown, see what the businesses have put together, and
@@ -100,7 +100,7 @@ const signupConfig = parseSignupConfig(businessSignupUrl);
   }
 
   {
-    contestStage === 'coming-soon' && (
+    (contestStage === 'coming-soon' || isVoting) && (
       <div class="signup" id="signup">
         <p class="signup__eyebrow">For downtown businesses · Free to enter</p>
         <h3 class="signup__title">Enter your window &amp; win cash</h3>
@@ -128,7 +128,7 @@ const signupConfig = parseSignupConfig(businessSignupUrl);
         </p>
         {keyDates.length > 0 && <p class="signup__text signup__dates">{keyDates.join(' ')}</p>}
         {signupConfig ? (
-          <SignupForm config={signupConfig} opensText={opensText} />
+          <SignupForm config={signupConfig} opensText={opensText} voting={isVoting} />
         ) : businessSignupUrl ? (
           <p class="signup__action">
             <a class="button button--red" href={businessSignupUrl}>
@@ -284,6 +284,12 @@ const signupConfig = parseSignupConfig(businessSignupUrl);
 </div>
 
 <style>
+  /* During voting the ballot comes first and the business sign-up box
+   * (still open all season) moves to the end. */
+  .contest--voting > .signup {
+    order: 1;
+  }
+
   .contest {
     display: grid;
     gap: var(--space-8);
