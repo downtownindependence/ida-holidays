@@ -8,6 +8,7 @@
   "winnersAnnounced": "first week of January",
   "decorationsThrough": "2027-01-01",
   "votingFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSflY7sZxuWJNXrJXkYlXt7vsDJZMrdeWUFFSc6kyUUl82DQKg/viewform?usp=pp_url&entry.379137908=voter@example.com&entry.904993525=WINDOW1&entry.1188681222=WINDOW2&entry.1503085800=WINDOW3&entry.1325950096=NEWSLETTER",
+  "ballotListUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRL_gu5BX5cqZnroYn6Dt5KdF4lykMKoJHW0xN_DwtaT4o5MIF1Ka-4c5-rTvw0VNoIUEWdU_261P4L/pub?output=csv",
   "participatingBusinesses": [
     {
       "name": "Arena Sports Bar & Grill",
