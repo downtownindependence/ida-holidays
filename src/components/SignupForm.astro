@@ -12,11 +12,13 @@ interface Props {
   config: SignupConfig;
   /** "Saturday, November 28", when voting opens. */
   opensText: string | null;
-  /** True while voting is open: new windows join the ballot right away. */
+  /** True while voting is open. */
   voting?: boolean;
+  /** True when new sign-ups are added to the ballot on their own. */
+  autoAdd?: boolean;
 }
 
-const { config, opensText, voting = false } = Astro.props;
+const { config, opensText, voting = false, autoAdd = false } = Astro.props;
 
 interface FieldSpec {
   name: SignupField;
@@ -112,7 +114,9 @@ const fieldIds = Object.fromEntries(fields.map((spec) => [spec.name, config.fiel
       Thanks, <strong data-thanks-name></strong>.
       {
         voting
-          ? 'Your window will appear on the ballot shortly. Time to get decorating!'
+          ? autoAdd
+            ? 'Your window will appear on the ballot within about 5 minutes. Time to get decorating!'
+            : 'Your window will be added to the ballot shortly. Time to get decorating!'
           : `IDA will add your window to the ballot${opensText ? ` before voting opens ${opensText}` : ' before voting opens'}. Time to get decorating!`
       }
     </p>

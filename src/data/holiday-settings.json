@@ -19,9 +19,19 @@
       "address": "226 S Main St"
     },
     {
+      "name": "Chewi's",
+      "address": "75 C St, #101A",
+      "link": "https://www.chewisramenbar.com"
+    },
+    {
       "name": "The Collection On Main",
       "address": "278 S Main St",
       "link": "https://www.facebook.com/thecollectiononmain.indy/"
+    },
+    {
+      "name": "The Cozy Barr & Beauty",
+      "address": "265 S Main St",
+      "link": "https://www.thecozybarandbeauty.com"
     },
     {
       "name": "Heather Spike Country Financial Agency",
@@ -36,6 +46,10 @@
       "name": "Performx Sports & Performance Therapy",
       "address": "296 S Main St",
       "link": "https://performxpt.com"
+    },
+    {
+      "name": "Quimbys Books",
+      "address": "284 S Main St"
     },
     {
       "name": "River Gallery",

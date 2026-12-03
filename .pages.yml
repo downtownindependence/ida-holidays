@@ -89,13 +89,22 @@ content:
           message: 'Leave blank, or paste a full web address starting with https://'
         description: 'Powers the ballot on the page. In the voting Google Form, open the ⋮ menu, choose "Get pre-filled link", and type these exact answers: voter@example.com for the email question, WINDOW1, WINDOW2 and WINDOW3 for the three window questions, NEWSLETTER for the newsletter question. Click "Get link", copy it, and paste it here. If the link is wrong, the page falls back to buttons that open the Google Form.'
 
+      - name: ballotListUrl
+        label: Ballot list link (published CSV)
+        type: string
+        required: false
+        pattern:
+          regex: '^$|^https?://.+'
+          message: 'Leave blank, or paste a full web address starting with https://'
+        description: 'Leave this to Sydney. The published "Season of Lights: Ballot list (public)" sheet. During voting, every business that signs up on the site is added to the ballot from this list within about 5 minutes. To take a sign-up off the ballot, tick "Hide from ballot" in the sign-up sheet.'
+
       - name: participatingBusinesses
         label: Participating businesses
         type: object
         list:
           collapsible:
             summary: '{fields.name}'
-        description: Businesses with a decorated window. During voting each one becomes a card on the ballot. The name you type here is exactly what gets recorded in the votes sheet.
+        description: Businesses with a decorated window. During voting each one becomes a card on the ballot. Businesses that sign up on the site are added to the ballot automatically, so you only need this list to fix a name, add a photo or website, or add a business that didn't use the sign-up form. The name here is exactly what gets recorded in the votes sheet.
         fields:
           - name: name
             label: Business name

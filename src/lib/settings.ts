@@ -63,6 +63,9 @@ const settingsSchema = z.object({
   winnersAnnounced: optionalText,
   decorationsThrough: optionalText,
   votingFormUrl: optionalText,
+  // Published CSV of businesses that signed up (name, address, website). The
+  // ballot reads it live so new sign-ups appear without anyone editing the CMS.
+  ballotListUrl: optionalText,
   participatingBusinesses: z.array(businessSchema).default([]),
   santaPhotoSpots: z.array(santaSpotSchema).default([]),
   winners: z.array(winnerSchema).default([]),

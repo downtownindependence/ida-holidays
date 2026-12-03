@@ -128,7 +128,12 @@ const signupConfig = parseSignupConfig(businessSignupUrl);
         </p>
         {keyDates.length > 0 && <p class="signup__text signup__dates">{keyDates.join(' ')}</p>}
         {signupConfig ? (
-          <SignupForm config={signupConfig} opensText={opensText} voting={isVoting} />
+          <SignupForm
+            config={signupConfig}
+            opensText={opensText}
+            voting={isVoting}
+            autoAdd={isVoting && Boolean(settings.ballotListUrl)}
+          />
         ) : businessSignupUrl ? (
           <p class="signup__action">
             <a class="button button--red" href={businessSignupUrl}>
@@ -224,6 +229,7 @@ const signupConfig = parseSignupConfig(businessSignupUrl);
         businesses={participatingBusinesses}
         config={ballotConfig}
         deadlineText={deadlineText}
+        listUrl={settings.ballotListUrl}
       />
     )
   }

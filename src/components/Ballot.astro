@@ -4,6 +4,14 @@
  * Visitors tap up to three business cards, add their email, and submit. The
  * vote is sent to the Google Form behind the scenes (see src/lib/ballot.ts),
  * so it lands in the form's Google Sheet like any other response.
+ *
+ * New businesses join the ballot on their own: when a business signs up on
+ * this page, its name lands in the sign-up Google Sheet, which feeds a small
+ * public sheet with only names, addresses and websites (see "Ballot list link"
+ * in Pages CMS). The page reads that list every time it opens and adds any
+ * business not already shown. A name already on the ballot is skipped, so
+ * repeat sign-ups never split the vote. Ticking "Hide from ballot" in the
+ * sign-up sheet takes a sign-up off the list.
  */
 import type { ParticipatingBusiness } from '../lib/settings';
 import type { BallotConfig } from '../lib/ballot';
@@ -13,9 +21,11 @@ interface Props {
   config: BallotConfig;
   /** "Thursday, December 31", shown above the submit button. */
   deadlineText: string | null;
+  /** Published CSV of businesses that signed up, added to the ballot live. */
+  listUrl?: string;
 }
 
-const { businesses, config, deadlineText } = Astro.props;
+const { businesses, config, deadlineText, listUrl } = Astro.props;
 const MAX_PICKS = 3;
 ---
 
@@ -29,6 +39,7 @@ const MAX_PICKS = 3;
   data-window-fields={config.fields.windows.join(',')}
   data-newsletter-field={config.fields.newsletter ?? ''}
   data-max={MAX_PICKS}
+  data-list-url={listUrl ?? ''}
 >
   <h3 class="ballot__title">The ballot</h3>
   <p class="ballot__note">
@@ -78,6 +89,29 @@ const MAX_PICKS = 3;
       ))
     }
   </ul>
+
+  <template data-card-template>
+    <li class="card" data-card>
+      <div class="card__body">
+        <p class="card__name" data-slot="name"></p>
+        <p class="card__address" data-slot="address"></p>
+        <p class="card__link" data-slot="link">
+          <a href="">Visit their page</a>
+        </p>
+        <p class="card__action">
+          <button type="button" class="pick" data-pick aria-pressed="false">
+            <span class="pick__off">Pick this window</span>
+            <span class="pick__on">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 10.5l4 4 8-9" />
+              </svg>
+              Picked
+            </span>
+          </button>
+        </p>
+      </div>
+    </li>
+  </template>
 
   <p class="ballot__limit" data-limit hidden>
     You've picked {MAX_PICKS}. To choose a different window, tap one of your picks to
@@ -309,7 +343,148 @@ const MAX_PICKS = 3;
     render();
   }
 
-  document.querySelectorAll<HTMLElement>('[data-ballot]').forEach(setUpBallot);
+  /** Compare business names loosely: case, spaces and "&" vs "and" don't matter. */
+  function nameKey(name: string): string {
+    return name
+      .toLowerCase()
+      .replace(/&/g, 'and')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  /** Sort key that ignores a leading "The", like the CMS list. */
+  function sortKey(name: string): string {
+    return nameKey(name).replace(/^the /, '');
+  }
+
+  /** Read a CSV file, including quoted cells with commas or line breaks. */
+  function parseCsv(text: string): string[][] {
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let cell = '';
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"' && text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else if (char === '"') {
+          quoted = false;
+        } else {
+          cell += char;
+        }
+      } else if (char === '"') {
+        quoted = true;
+      } else if (char === ',') {
+        row.push(cell);
+        cell = '';
+      } else if (char === '\n' || char === '\r') {
+        if (char === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell);
+        rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += char;
+      }
+    }
+    if (cell || row.length) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  /**
+   * Turn whatever a business typed as its website into a safe link, or
+   * nothing. "www.example.com" becomes https://www.example.com; Instagram
+   * handles and notes like "FB under Indy Commons" are left off.
+   */
+  function toLink(typed: string): string | null {
+    // Links copied from Facebook or Instagram are wrapped in a Facebook
+    // redirect (l.facebook.com/l.php?u=...). Use the real address inside.
+    const wrapped = typed.match(/[?&]u=([^&\s]+)/);
+    if (/l\.facebook\.com\/l\.php/i.test(typed) && wrapped) {
+      try {
+        const inner = new URL(decodeURIComponent(wrapped[1]));
+        inner.search = '';
+        return inner.toString();
+      } catch {
+        // Fall through to the plain check below.
+      }
+    }
+    const match = typed.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s,]*)?/i);
+    if (!match) return null;
+    const candidate = match[0].replace(/[.)]+$/, '');
+    try {
+      const url = new URL(/^https?:\/\//i.test(candidate) ? candidate : `https://${candidate}`);
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Add businesses from the live sign-up list that aren't on the ballot yet. */
+  async function addSignedUpBusinesses(root: HTMLElement) {
+    const listUrl = root.dataset.listUrl;
+    const template = root.querySelector<HTMLTemplateElement>('[data-card-template]');
+    const list = root.querySelector<HTMLUListElement>('.cards');
+    if (!listUrl || !template || !list) return;
+
+    let rows: string[][];
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      const response = await fetch(listUrl, { signal: controller.signal, cache: 'no-store' });
+      clearTimeout(timer);
+      if (!response.ok) return;
+      rows = parseCsv(await response.text());
+    } catch {
+      // The ballot still works with the businesses already on the page.
+      return;
+    }
+
+    const seen = new Set(
+      [...list.querySelectorAll<HTMLElement>('[data-card]')].map((card) =>
+        nameKey(card.dataset.name ?? ''),
+      ),
+    );
+
+    // First row is the header: name, address, website.
+    for (const [rawName = '', rawAddress = '', rawWebsite = ''] of rows.slice(1)) {
+      const name = rawName.replace(/\s+/g, ' ').trim();
+      const key = nameKey(name);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+
+      const card = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      card.dataset.name = name;
+      card.querySelector<HTMLElement>('[data-slot="name"]')!.textContent = name;
+
+      const address = card.querySelector<HTMLElement>('[data-slot="address"]')!;
+      if (rawAddress.trim()) address.textContent = rawAddress.trim();
+      else address.remove();
+
+      const linkRow = card.querySelector<HTMLElement>('[data-slot="link"]')!;
+      const link = toLink(rawWebsite);
+      if (link) linkRow.querySelector('a')!.href = link;
+      else linkRow.remove();
+
+      card.querySelector('[data-pick]')!.setAttribute('aria-label', `Pick the window at ${name}`);
+
+      // Keep the list in alphabetical order.
+      const before = [...list.querySelectorAll<HTMLElement>('[data-card]')].find(
+        (existing) => sortKey(existing.dataset.name ?? '') > sortKey(name),
+      );
+      list.insertBefore(card, before ?? null);
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ballot]').forEach(async (root) => {
+    await addSignedUpBusinesses(root);
+    setUpBallot(root);
+  });
 </script>
 
 <style>
