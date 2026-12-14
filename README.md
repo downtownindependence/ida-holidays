@@ -195,8 +195,9 @@ business to "Participating businesses" in Pages CMS from the sheet.
 During voting, the business cards are the ballot. Visitors tap "Pick this
 window" on up to three cards, type their email (plus an optional newsletter
 box), and tap "Submit my vote". A floating "Finish voting" bar helps on phones.
-After voting they see a thank-you with their picks, and a "Vote with another
-email" button for people sharing a phone.
+After voting they see "We got your vote!" with their picks, and nothing else
+(no buttons or links). Sydney asked Dec 14, 2026 to remove the old "Vote with
+another email" button because it read as an invite to vote again.
 
 Voters never type business names; the page fills in the names from Pages CMS.
 Behind the scenes the page sends each vote to a Google Form, so votes land in

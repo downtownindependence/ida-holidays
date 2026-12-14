@@ -159,16 +159,9 @@ const MAX_PICKS = 3;
   </form>
 
   <div class="thanks" data-thanks hidden tabindex="-1">
-    <p class="thanks__title">Thank you for voting!</p>
+    <p class="thanks__title">We got your vote!</p>
     <p class="thanks__text">Your picks:</p>
     <ol class="finish__picks" data-thanks-picks></ol>
-    <p class="thanks__text">
-      Winners get a shout-out in the IDA newsletter. Sharing a phone? Each person can
-      vote with their own email.
-    </p>
-    <p class="finish__action">
-      <button type="button" class="button" data-again>Vote with another email</button>
-    </p>
   </div>
 
   <div class="bar" data-bar hidden>
@@ -206,7 +199,6 @@ const MAX_PICKS = 3;
     const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
     const thanks = root.querySelector<HTMLElement>('[data-thanks]')!;
     const thanksPicks = root.querySelector<HTMLOListElement>('[data-thanks-picks]')!;
-    const again = root.querySelector<HTMLButtonElement>('[data-again]')!;
     const bar = root.querySelector<HTMLElement>('[data-bar]')!;
     const count = root.querySelector<HTMLElement>('[data-count]')!;
 
@@ -232,7 +224,7 @@ const MAX_PICKS = 3;
         const button = card.querySelector<HTMLButtonElement>('[data-pick]')!;
         card.classList.toggle('card--picked', picked);
         button.setAttribute('aria-pressed', String(picked));
-        // After voting, picking is paused until "Vote with another email".
+        // After voting, picking stays off.
         button.disabled = voted || (full && !picked);
       }
       listItems(picksList, picks);
@@ -315,21 +307,6 @@ const MAX_PICKS = 3;
       } finally {
         submit.disabled = false;
       }
-    });
-
-    again.addEventListener('click', () => {
-      picks = [];
-      email.value = '';
-      if (newsletter) newsletter.checked = false;
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // Nothing to clear.
-      }
-      thanks.hidden = true;
-      form.hidden = false;
-      render();
-      root.scrollIntoView({ behavior: 'smooth' });
     });
 
     // Someone who already voted on this device sees their thank-you again.
